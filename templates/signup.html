@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Sign Up - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="auth-container auth-modern">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-brand-panel signup-panel">
+            <div class="auth-brand-icon"><i class="fas fa-user-shield"></i></div>
+            <h2>Create A Secure Account</h2>
+            <p>Strong passwords are required so the system looks professional and safe for a final-year project submission.</p>
+            <div class="password-rules-card">
+                <strong>Password must include:</strong>
+                <ul>
+                    <li>Minimum 8 characters</li>
+                    <li>Uppercase and lowercase letters</li>
+                    <li>At least one number</li>
+                    <li>At least one special character</li>
+                </ul>
+            </div>
+        </div>
+        <div class="auth-form-panel">
+            <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+            <form method="POST" action="{{ url_for('signup') }}" id="signupForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" minlength="3" maxlength="30" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+                        <button type="button" class="password-toggle" data-target="password" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                    </div>
+                    <div class="password-strength" id="passwordStrength" aria-live="polite">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <small class="password-hint" id="passwordHint">Use uppercase, lowercase, number, and special character.</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="password-field">
+                        <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+                        <button type="button" class="password-toggle" data-target="confirm_password" aria-label="Show password"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-auth">Create Secure Account</button>
+            </form>
+            <p class="auth-link">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

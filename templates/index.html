@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Home - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<section id="home" class="hero hero-farmer">
+    <div class="hero-overlay-pattern"></div>
+    <div class="hero-content farmer-hero-content">
+        <div class="eyebrow"><i class="fas fa-tractor"></i> Farmer Friendly AI Agriculture Platform</div>
+        <h1 class="animate-text">Smart Crop Prediction System</h1>
+        <p class="animate-text-delay">Predict the most suitable crop for a field using nitrogen, phosphorus, potassium, temperature, humidity, pH, and rainfall. The system also gives fertilizer advice, irrigation guidance, crop calendar, and disease prevention tips for real-world farming decisions.</p>
+        <div class="hero-buttons animate-text-delay2">
+            <a href="#predictor" class="btn btn-primary">Predict Crop Now <i class="fas fa-arrow-right"></i></a>
+            <a href="#crops" class="btn btn-secondary">View Crop Information</a>
+        </div>
+        <div class="hero-trust-row">
+            <span><i class="fas fa-brain"></i> Random Forest ML\</span>
+            <span><i class="fas fa-database"></i> Easy to use</span>
+            <span><i class="fas fa-user-shield"></i> Secure Login</span>
+        </div>
+    </div>
+    <div class="farm-photo-collage">
+        <div class="photo-card photo-large">
+            <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80" alt="Farmer standing in a green agricultural field">
+        </div>
+        <div class="photo-card photo-small top">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80" alt="Beautiful green farm field">
+        </div>
+        <div class="photo-card photo-small bottom">
+            <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=700&q=80" alt="Fresh agriculture harvest">
+        </div>
+    </div>
+    <div class="hero-stats farmer-hero-stats">
+        <div class="stat-card"><i class="fas fa-seedling"></i><span class="stat-number">22</span><span class="stat-label">Crops Supported</span></div>
+        <div class="stat-card"><i class="fas fa-sliders"></i><span class="stat-number">7</span><span class="stat-label">Input Parameters</span></div>
+        <div class="stat-card"><i class="fas fa-bookmark"></i><span class="stat-number">Plan</span><span class="stat-label">Save & View</span></div>
+    </div>
+</section>
+
+<section class="farmer-benefits-section">
+    <div class="container benefit-grid">
+        <div class="benefit-card"><i class="fas fa-vial"></i><h3>Soil Based Prediction</h3><p>Uses N, P, K and pH values to match field condition with suitable crops.</p></div>
+        <div class="benefit-card"><i class="fas fa-cloud-rain"></i><h3>Climate Awareness</h3><p>Considers temperature, humidity, and rainfall for practical farming decisions.</p></div>
+        <div class="benefit-card"><i class="fas fa-list-check"></i><h3>Actionable Advice</h3><p>Shows fertilizer, irrigation, crop calendar, and disease prevention tips.</p></div>
+        <div class="benefit-card"><i class="fas fa-mobile-screen"></i><h3>Farmer Friendly UI</h3><p>Clean cards, simple wording, and responsive design for mobile or desktop use.</p></div>
+    </div>
+</section>
+
+{% if current_user.is_authenticated and user_stats %}
+<section id="farmer-dashboard" class="farmer-dashboard-section dashboard-preview-section">
+    <div class="container">
+        <div class="dashboard-welcome-card farmer-welcome-card">
+            <div>
+                <span class="section-kicker">Farmer Dashboard</span>
+                <h2>Namaste, {{ current_user.username }} 👋</h2>
+                <p>Track crop predictions, saved crop plans, confidence scores, and practical farming guidance from one clean dashboard.</p>
+            </div>
+            <div class="dashboard-action-group">
+                <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary"><i class="fas fa-gauge-high"></i> Open Dashboard</a>
+                <a href="{{ url_for('saved_plans') }}" class="btn btn-secondary"><i class="fas fa-bookmark"></i> View Saved Plans</a>
+            </div>
+        </div>
+        <div class="farmer-dashboard-grid">
+            <div class="smart-card dashboard-stat-card"><i class="fas fa-chart-line"></i><span class="stat-number">{{ user_stats.total_predictions }}</span><span class="stat-label">Total Predictions</span></div>
+            <div class="smart-card dashboard-stat-card"><i class="fas fa-seedling"></i><span class="stat-number">{% if user_stats.last_prediction %}{{ user_stats.last_prediction.predicted_crop|capitalize }}{% else %}None{% endif %}</span><span class="stat-label">Last Predicted Crop</span></div>
+            <div class="smart-card dashboard-stat-card"><i class="fas fa-percent"></i><span class="stat-number">{{ user_stats.avg_confidence }}%</span><span class="stat-label">Average Confidence</span></div>
+            <div class="smart-card dashboard-stat-card"><i class="fas fa-bookmark"></i><span class="stat-number">{{ user_stats.saved_count }}</span><span class="stat-label">Saved Crop Plans</span></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section id="predictor" class="predictor farmer-predictor">
+    <div class="container">
+        <span class="section-kicker centered">Crop Prediction</span>
+        <h2 class="section-title">Analyze Your Field Condition</h2>
+        <p class="section-subtitle">Move the sliders according to soil test and climate values, then let the Random Forest model predict the best crop.</p>
+        {% if current_user.is_authenticated %}
+        <div class="predictor-grid">
+            <div class="input-card glass-card farmer-input-card">
+                <div class="card-title-row">
+                    <h3><i class="fas fa-sliders-h"></i> Farmer Input Parameters</h3>
+                    <span class="mini-badge">Random Forest</span>
+                </div>
+                <form id="predictionForm">
+                    <div class="input-group"><label for="N">Nitrogen (N) <span class="range">0-140 ppm</span></label><input type="range" id="N" min="0" max="140" value="50" step="1"><div class="input-value"><span class="value-display" id="N-value">50</span><span class="unit">ppm</span></div></div>
+                    <div class="input-group"><label for="P">Phosphorus (P) <span class="range">5-145 ppm</span></label><input type="range" id="P" min="5" max="145" value="50" step="1"><div class="input-value"><span class="value-display" id="P-value">50</span><span class="unit">ppm</span></div></div>
+                    <div class="input-group"><label for="K">Potassium (K) <span class="range">5-205 ppm</span></label><input type="range" id="K" min="5" max="205" value="50" step="1"><div class="input-value"><span class="value-display" id="K-value">50</span><span class="unit">ppm</span></div></div>
+                    <div class="input-group"><label for="temperature">Temperature <span class="range">8-44°C</span></label><input type="range" id="temperature" min="8" max="44" value="25" step="0.1"><div class="input-value"><span class="value-display" id="temperature-value">25.0</span><span class="unit">°C</span></div></div>
+                    <div class="input-group"><label for="humidity">Humidity <span class="range">14-100%</span></label><input type="range" id="humidity" min="14" max="100" value="70" step="1"><div class="input-value"><span class="value-display" id="humidity-value">70</span><span class="unit">%</span></div></div>
+                    <div class="input-group"><label for="ph">Soil pH <span class="range">3.5-10</span></label><input type="range" id="ph" min="3.5" max="10" value="6.5" step="0.1"><div class="input-value"><span class="value-display" id="ph-value">6.5</span></div></div>
+                    <div class="input-group"><label for="rainfall">Rainfall <span class="range">20-300 mm</span></label><input type="range" id="rainfall" min="20" max="300" value="100" step="1"><div class="input-value"><span class="value-display" id="rainfall-value">100</span><span class="unit">mm</span></div></div>
+                    <div class="form-helper-row">
+                        <button type="button" class="btn-example" onclick="fillExampleValues()"><i class="fas fa-wand-magic-sparkles"></i> Example Values</button>
+                        <button type="button" class="btn-example" onclick="resetForm()"><i class="fas fa-rotate-left"></i> Reset</button>
+                    </div>
+                    <button type="submit" class="btn-predict" id="predictBtn"><span>Predict Best Crop</span><i class="fas fa-leaf"></i></button>
+                </form>
+            </div>
+            <div class="results-card glass-card farmer-results-card" id="resultsCard" style="display: none;">
+                <div class="results-header"><h3><i class="fas fa-chart-pie"></i> Prediction Result</h3><span class="confidence-badge" id="confidenceBadge"></span></div>
+                <div class="result-main" id="resultMain"></div>
+                <div class="top-predictions" id="topPredictions"><h4>Alternative Crop Matches</h4><div class="predictions-list" id="predictionsList"></div></div>
+                <button class="btn-reset" onclick="resetForm()"><i class="fas fa-redo-alt"></i> New Analysis</button>
+            </div>
+        </div>
+        {% else %}
+        <div class="login-prompt glass-card farmer-login-prompt">
+            <i class="fas fa-lock fa-3x"></i>
+            <h3>Login Required</h3>
+            <p>Create an account or login to use crop prediction, save crop plans, and view dashboard analytics.</p>
+            <div class="hero-buttons"><a href="{{ url_for('login') }}" class="btn btn-primary">Login</a><a href="{{ url_for('signup') }}" class="btn btn-secondary">Sign Up</a></div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section id="crops" class="crops crops-modern crop-info-home">
+    <div class="container">
+        <span class="section-kicker centered">Crop Information Interface</span>
+        <h2 class="section-title">Explore Crop Information</h2>
+        <p class="section-subtitle">Search crops and open details about season, soil, water requirement, fertilizer need, common diseases, and farming tips.</p>
+        <div class="crop-toolbar">
+            <div class="crop-search-wrap"><i class="fas fa-search"></i><input type="search" id="cropSearch" placeholder="Search crops by name, category, season, soil, or water need..."></div>
+            <select id="cropCategoryFilter" aria-label="Filter crops by category"><option value="all">All Categories</option></select>
+        </div>
+        <div class="crop-detail-panel" id="cropDetailBox" hidden>
+            <button class="crop-detail-close" type="button" onclick="closeCropDetail()" aria-label="Close crop detail"><i class="fas fa-times"></i></button>
+            <div id="cropDetailContent"></div>
+        </div>
+        <div class="crops-grid" id="cropsGrid"></div>
+    </div>
+</section>
+
+<section id="about" class="about farmer-about-section">
+    <div class="container">
+        <div class="about-content">
+            <div class="about-text">
+                <span class="section-kicker">BSc CSIT Final Year Project</span>
+                <h2>How Smart Crop Prediction System Works</h2>
+                <p>The system uses a Random Forest classifier to predict suitable crops from soil and climate parameters. It then converts the prediction into practical guidance that farmers can understand and use.</p>
+                <div class="features">
+                    <div class="feature"><i class="fas fa-flask"></i><div><h4>Input Collection</h4><p>Farmers enter N, P, K, temperature, humidity, pH, and rainfall values.</p></div></div>
+                    <div class="feature"><i class="fas fa-brain"></i><div><h4>Machine Learning Prediction</h4><p>Random Forest combines multiple decision trees to generate a stable crop prediction.</p></div></div>
+                    <div class="feature"><i class="fas fa-hands-helping"></i><div><h4>Farmer Advisory Output</h4><p>The result includes fertilizer advice, irrigation guidance, crop calendar, and disease prevention tips.</p></div></div>
+                </div>
+            </div>
+            <div class="about-image modern-image-card farmer-about-image"><img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=1200&q=80" alt="Agriculture vegetables and crop field"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

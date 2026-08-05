@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Farmer Dashboard - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="dashboard-page farmer-dashboard-full">
+    <section class="dashboard-hero-banner">
+        <div>
+            <span class="section-kicker">Farmer Workspace</span>
+            <h1>Farmer Dashboard</h1>
+            <p>Welcome {{ current_user.username }}. View crop predictions, saved crop plans, and useful farming actions from one attractive dashboard.</p>
+            <div class="dashboard-action-group">
+                <a href="{{ url_for('home') }}#predictor" class="btn btn-primary"><i class="fas fa-plus-circle"></i> New Crop Prediction</a>
+                <a href="{{ url_for('saved_plans') }}" class="btn btn-secondary"><i class="fas fa-bookmark"></i> View Saved Plans</a>
+            </div>
+        </div>
+        <div class="dashboard-hero-photo">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="Green agriculture field">
+        </div>
+    </section>
+
+    <section class="dashboard-metrics-grid">
+        <div class="metric-tile"><i class="fas fa-chart-line"></i><span>{{ stats.total_predictions }}</span><p>Total Predictions</p></div>
+        <div class="metric-tile"><i class="fas fa-seedling"></i><span>{% if stats.last_prediction %}{{ stats.last_prediction.predicted_crop|capitalize }}{% else %}None{% endif %}</span><p>Last Predicted Crop</p></div>
+        <div class="metric-tile"><i class="fas fa-percent"></i><span>{{ stats.avg_confidence }}%</span><p>Average Confidence</p></div>
+        <div class="metric-tile"><i class="fas fa-bookmark"></i><span>{{ stats.saved_count }}</span><p>Saved Crop Plans</p></div>
+    </section>
+
+    <section class="dashboard-content-grid">
+        <div class="dashboard-panel wide-panel">
+            <div class="panel-header"><h2><i class="fas fa-clock-rotate-left"></i> Recent Crop Predictions</h2><a href="{{ url_for('home') }}#predictor">Predict Again</a></div>
+            <div class="responsive-table-wrap">
+                <table class="admin-table farmer-table">
+                    <thead><tr><th>Date</th><th>N/P/K</th><th>Climate</th><th>pH</th><th>Rainfall</th><th>Predicted Crop</th><th>Confidence</th></tr></thead>
+                    <tbody>
+                    {% for pred in predictions %}
+                        <tr>
+                            <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ pred.N }}/{{ pred.P }}/{{ pred.K }}</td>
+                            <td>{{ pred.temperature }}°C / {{ pred.humidity }}%</td>
+                            <td>{{ pred.ph }}</td>
+                            <td>{{ pred.rainfall }}mm</td>
+                            <td><span class="crop-pill">{{ pred.predicted_crop|capitalize }}</span></td>
+                            <td><span class="confidence-mini">{{ "%.1f"|format(pred.confidence) }}%</span></td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="7" class="empty-cell">No predictions yet. Use the crop prediction form to start.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dashboard-panel tips-panel">
+            <div class="panel-header"><h2><i class="fas fa-lightbulb"></i> Farmer Tips</h2></div>
+            <ul class="farmer-tip-list">
+                <li><i class="fas fa-check-circle"></i> Test soil before applying fertilizers.</li>
+                <li><i class="fas fa-check-circle"></i> Save crop plans and compare them with real field results.</li>
+                <li><i class="fas fa-check-circle"></i> Use organic manure to improve soil health.</li>
+                <li><i class="fas fa-check-circle"></i> Avoid waterlogging by maintaining drainage.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="dashboard-panel saved-preview-panel">
+        <div class="panel-header"><h2><i class="fas fa-bookmark"></i> Saved Crop Plans</h2><a href="{{ url_for('saved_plans') }}">Open all</a></div>
+        <div class="saved-preview-grid">
+            {% for plan in saved_plans %}
+            {% set crop = crops.get(plan.crop_name, {}) %}
+            <div class="saved-mini-card">
+                <div class="saved-mini-icon">{{ crop.get('icon','🌱') }}</div>
+                <h3>{{ crop.get('name', plan.crop_name|capitalize) }}</h3>
+                <p>{{ crop.get('season', 'Season depends on local climate') }}</p>
+                <a href="{{ url_for('saved_plans') }}#plan-{{ plan.id }}">View Plan</a>
+            </div>
+            {% else %}
+            <div class="empty-plan-box"><i class="fas fa-folder-open"></i><p>No saved crop plans yet. Save a prediction result to view it here.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

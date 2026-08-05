@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="admin-container admin-modern">
+    <div class="admin-hero-card">
+        <div>
+            <span class="admin-kicker">System Control Panel</span>
+            <h1><i class="fas fa-crown"></i> Admin Dashboard</h1>
+            <p>Monitor users, crop predictions, and system activity from a clean project-ready dashboard.</p>
+        </div>
+        <div class="admin-hero-actions">
+            <a href="{{ url_for('admin_users') }}" class="btn btn-primary"><i class="fas fa-users-cog"></i> Manage Users</a>
+            <a href="{{ url_for('admin_predictions') }}" class="btn btn-secondary"><i class="fas fa-history"></i> Prediction Records</a>
+        </div>
+    </div>
+
+    <div class="stats-grid admin-stats-grid">
+        <div class="stat-card admin-stat-card">
+            <i class="fas fa-users"></i>
+            <span class="stat-number">{{ user_count }}</span>
+            <span class="stat-label">Total Users</span>
+        </div>
+        <div class="stat-card admin-stat-card">
+            <i class="fas fa-user-shield"></i>
+            <span class="stat-number">{{ admin_count }}</span>
+            <span class="stat-label">Admins</span>
+        </div>
+        <div class="stat-card admin-stat-card">
+            <i class="fas fa-chart-line"></i>
+            <span class="stat-number">{{ pred_count }}</span>
+            <span class="stat-label">Prediction Records</span>
+        </div>
+        <div class="stat-card admin-stat-card">
+            <i class="fas fa-leaf"></i>
+            <span class="stat-number">{{ crop_count }}</span>
+            <span class="stat-label">Supported Crops</span>
+        </div>
+    </div>
+
+
+    <div class="admin-panels-grid">
+        <div class="admin-panel admin-chart-card">
+            <div class="admin-panel-header">
+                <h2><i class="fas fa-chart-column"></i> Most Predicted Crops</h2>
+                <span>Live analytics</span>
+            </div>
+            {% if crop_stats %}
+            <div class="crop-bar-list">
+                {% set max_count = crop_stats[0][1] %}
+                {% for crop, count in crop_stats %}
+                <div class="crop-bar-row">
+                    <strong>{{ crop|capitalize }}</strong>
+                    <span class="crop-bar-track"><span class="crop-bar-fill" style="width: {{ (count / max_count * 100)|round(0) }}%"></span></span>
+                    <em>{{ count }}</em>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-note">No crop analytics yet. Predictions will appear here automatically.</p>
+            {% endif %}
+        </div>
+        <div class="admin-panel admin-chart-card">
+            <div class="admin-panel-header">
+                <h2><i class="fas fa-award"></i> System Insight</h2>
+            </div>
+            <div class="most-crop-card">
+                <span>Most Predicted Crop</span>
+                <strong>{{ most_crop }}</strong>
+                <p>This helps the project show practical admin analytics from real user prediction records.</p>
+            </div>
+            <div class="most-crop-card">
+                <span>Database Mode</span>
+                <strong>MySQL / XAMPP</strong>
+                <p>The system now stores users, predictions, and saved crop plans in MySQL instead of SQLite.</p>
+            </div>
+        </div>
+    </div>
+    <div class="admin-panels-grid">
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h2><i class="fas fa-clock"></i> Recent Predictions</h2>
+                <a href="{{ url_for('admin_predictions') }}">View all</a>
+            </div>
+            <div class="admin-table-container compact-table">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Crop</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in recent_predictions %}
+                        <tr>
+                            <td><span class="user-pill"><i class="fas fa-user"></i> {{ pred.user.username }}</span></td>
+                            <td><span class="crop-pill">{{ pred.predicted_crop|capitalize }}</span></td>
+                            <td>{{ "%.1f"|format(pred.confidence) }}%</td>
+                            <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty-cell">No prediction records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-header">
+                <h2><i class="fas fa-user-plus"></i> Latest Users</h2>
+                <a href="{{ url_for('admin_users') }}">Manage</a>
+            </div>
+            <div class="latest-users-list">
+                {% for user in latest_users %}
+                <div class="latest-user-card">
+                    <div class="avatar-circle">{{ user.username[:1]|upper }}</div>
+                    <div>
+                        <strong>{{ user.username }}</strong>
+                        <span>{{ user.email }}</span>
+                    </div>
+                    {% if user.is_admin %}<em>Admin</em>{% else %}<em>User</em>{% endif %}
+                </div>
+                {% else %}
+                <p class="empty-note">No users found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

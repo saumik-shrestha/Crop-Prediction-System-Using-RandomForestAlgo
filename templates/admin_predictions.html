@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Prediction Records - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="admin-container admin-modern">
+    <div class="admin-page-header">
+        <div>
+            <span class="admin-kicker">Prediction Management</span>
+            <h1><i class="fas fa-history"></i> Prediction Records</h1>
+            <p>Review crop prediction history and remove unnecessary prediction records.</p>
+        </div>
+        <div class="admin-header-actions">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            {% if predictions %}
+            <form action="{{ url_for('admin_clear_all_predictions') }}" method="POST" data-confirm="Remove all prediction records from the system? User accounts will remain.">
+                <button type="submit" class="btn-delete large"><i class="fas fa-trash-alt"></i> Clear All Predictions</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="admin-table-container polished-table">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>N/P/K</th>
+                    <th>Climate</th>
+                    <th>pH</th>
+                    <th>Rainfall</th>
+                    <th>Crop</th>
+                    <th>Confidence</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr>
+                    <td><span class="user-pill"><i class="fas fa-user"></i> {{ pred.user.username }}</span></td>
+                    <td>{{ pred.N }}/{{ pred.P }}/{{ pred.K }}</td>
+                    <td>{{ pred.temperature }}°C / {{ pred.humidity }}%</td>
+                    <td>{{ pred.ph }}</td>
+                    <td>{{ pred.rainfall }}mm</td>
+                    <td><span class="crop-pill">{{ pred.predicted_crop|capitalize }}</span></td>
+                    <td><span class="confidence-mini">{{ "%.1f"|format(pred.confidence) }}%</span></td>
+                    <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <form action="{{ url_for('admin_delete_prediction', prediction_id=pred.id) }}" method="POST" data-confirm="Remove this prediction record for {{ pred.predicted_crop|capitalize }}?">
+                            <button type="submit" class="btn-delete"><i class="fas fa-trash"></i> Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="empty-cell">No prediction records available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

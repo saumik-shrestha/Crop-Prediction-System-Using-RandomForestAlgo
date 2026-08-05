@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Profile - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="profile-container profile-modern">
+    <div class="admin-page-header profile-header-card">
+        <div class="user-cell profile-user-cell">
+            <span class="avatar-circle">{{ user.username[:1]|upper }}</span>
+            <div>
+                <span class="admin-kicker">My Account</span>
+                <h1>Welcome, {{ user.username }}!</h1>
+                <p>{{ user.email }} • Member since {{ user.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+        <a href="{{ url_for('home') }}#predictor" class="btn btn-primary"><i class="fas fa-seedling"></i> New Prediction</a>
+    </div>
+
+    <div class="stats-grid admin-stats-grid profile-stats-grid">
+        <div class="stat-card admin-stat-card">
+            <i class="fas fa-chart-line"></i>
+            <span class="stat-number">{{ user.predictions|length }}</span>
+            <span class="stat-label">Saved Predictions</span>
+        </div>
+        <div class="stat-card admin-stat-card">
+            <i class="fas fa-user-shield"></i>
+            <span class="stat-number">{% if user.is_admin %}Admin{% else %}User{% endif %}</span>
+            <span class="stat-label">Account Role</span>
+        </div>
+    </div>
+    
+    <div class="admin-panel">
+        <div class="admin-panel-header">
+            <h2><i class="fas fa-history"></i> Your Past Predictions</h2>
+        </div>
+        {% if user.predictions %}
+        <div class="admin-table-container polished-table">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>N/P/K</th>
+                        <th>Climate</th>
+                        <th>pH</th>
+                        <th>Rainfall</th>
+                        <th>Predicted Crop</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in user.predictions|sort(attribute='created_at', reverse=true) %}
+                    <tr>
+                        <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ pred.N }}/{{ pred.P }}/{{ pred.K }}</td>
+                        <td>{{ pred.temperature }}°C / {{ pred.humidity }}%</td>
+                        <td>{{ pred.ph }}</td>
+                        <td>{{ pred.rainfall }}mm</td>
+                        <td><span class="crop-pill">{{ pred.predicted_crop|capitalize }}</span></td>
+                        <td><span class="confidence-mini">{{ "%.1f"|format(pred.confidence) }}%</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-note">You have not made any predictions yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

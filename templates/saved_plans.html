@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Saved Crop Plans - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="saved-plans-page">
+    <section class="saved-hero">
+        <div>
+            <span class="section-kicker">Saved Farmer Decisions</span>
+            <h1>Saved Crop Plans</h1>
+            <p>View crop predictions that you saved for later farming decisions. Each card includes crop details, field values, fertilizer advice, irrigation advice, calendar, and disease prevention tips.</p>
+        </div>
+        <a href="{{ url_for('home') }}#predictor" class="btn btn-primary"><i class="fas fa-plus-circle"></i> New Prediction</a>
+    </section>
+
+    {% if plans %}
+    <div class="saved-plan-grid">
+        {% for plan in plans %}
+        {% set crop = crops.get(plan.crop_name, {}) %}
+        <article class="saved-plan-card" id="plan-{{ plan.id }}">
+            <div class="saved-plan-header" style="--crop-color: {{ crop.get('color','#2E7D32') }}">
+                <div class="saved-crop-icon">{{ crop.get('icon','🌱') }}</div>
+                <div>
+                    <span class="crop-category-chip">{{ crop.get('category','Crop Plan') }}</span>
+                    <h2>{{ crop.get('name', plan.crop_name|capitalize) }}</h2>
+                    <p>{{ crop.get('description','Saved crop prediction plan') }}</p>
+                </div>
+                <form action="{{ url_for('delete_saved_plan', plan_id=plan.id) }}" method="POST" data-confirm="Delete this saved crop plan?">
+                    <button class="btn-delete" type="submit"><i class="fas fa-trash"></i> Delete</button>
+                </form>
+            </div>
+
+            <div class="saved-plan-meta">
+                <span><i class="fas fa-calendar"></i> {{ plan.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                {% if plan.confidence is not none %}<span><i class="fas fa-percent"></i> Confidence: {{ "%.1f"|format(plan.confidence) }}%</span>{% endif %}
+                <a href="{{ url_for('crop_detail', crop_name=plan.crop_name) }}"><i class="fas fa-book-open"></i> Full Crop Info</a>
+            </div>
+
+            <div class="saved-field-grid">
+                <div><strong>N</strong><span>{{ plan.N if plan.N is not none else '-' }} ppm</span></div>
+                <div><strong>P</strong><span>{{ plan.P if plan.P is not none else '-' }} ppm</span></div>
+                <div><strong>K</strong><span>{{ plan.K if plan.K is not none else '-' }} ppm</span></div>
+                <div><strong>Temp</strong><span>{{ plan.temperature if plan.temperature is not none else '-' }} °C</span></div>
+                <div><strong>Humidity</strong><span>{{ plan.humidity if plan.humidity is not none else '-' }}%</span></div>
+                <div><strong>pH</strong><span>{{ plan.ph if plan.ph is not none else '-' }}</span></div>
+                <div><strong>Rainfall</strong><span>{{ plan.rainfall if plan.rainfall is not none else '-' }} mm</span></div>
+            </div>
+
+            <div class="saved-advice-columns">
+                <div class="saved-advice-box"><h3><i class="fas fa-flask-vial"></i> Fertilizer Advice</h3><ul>{% for item in plan.fertilizer_list %}<li>{{ item }}</li>{% else %}<li>No fertilizer advice saved.</li>{% endfor %}</ul></div>
+                <div class="saved-advice-box"><h3><i class="fas fa-droplet"></i> Irrigation Advice</h3><ul>{% for item in plan.irrigation_list %}<li>{{ item }}</li>{% else %}<li>No irrigation advice saved.</li>{% endfor %}</ul></div>
+            </div>
+
+            <div class="saved-calendar-box">
+                <h3><i class="fas fa-calendar-days"></i> Crop Calendar</h3>
+                <div class="calendar-grid">
+                    <div><strong>Season</strong><span>{{ plan.calendar_data.get('season','-') }}</span></div>
+                    <div><strong>Sowing</strong><span>{{ plan.calendar_data.get('sowing','-') }}</span></div>
+                    <div><strong>Fertilizer</strong><span>{{ plan.calendar_data.get('fertilizer_period','-') }}</span></div>
+                    <div><strong>Duration</strong><span>{{ plan.calendar_data.get('growth_duration','-') }}</span></div>
+                    <div><strong>Harvest</strong><span>{{ plan.calendar_data.get('harvest','-') }}</span></div>
+                </div>
+            </div>
+
+            <div class="saved-disease-box">
+                <h3><i class="fas fa-bug"></i> Disease Prevention</h3>
+                <div class="disease-grid">
+                    {% for item in plan.disease_list %}<div><strong>{{ item.disease }}</strong><span>{{ item.prevention }}</span></div>{% else %}<div><strong>General</strong><span>Use clean seed, balanced fertilizer, field sanitation, and regular monitoring.</span></div>{% endfor %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-saved-state">
+        <i class="fas fa-folder-open"></i>
+        <h2>No saved crop plans yet</h2>
+        <p>Run a crop prediction and click “Save Crop Plan.” Your saved plans will appear on this page.</p>
+        <a href="{{ url_for('home') }}#predictor" class="btn btn-primary">Start Crop Prediction</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

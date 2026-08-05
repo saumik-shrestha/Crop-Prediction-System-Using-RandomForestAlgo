@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Manage Users - Smart Crop Prediction System{% endblock %}
+{% block content %}
+<div class="admin-container admin-modern">
+    <div class="admin-page-header">
+        <div>
+            <span class="admin-kicker">User Management</span>
+            <h1><i class="fas fa-users-cog"></i> Manage Users</h1>
+            <p>View registered users, remove accounts, or clear saved prediction history.</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Dashboard</a>
+    </div>
+
+    <div class="admin-table-container polished-table">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    <th>Predictions</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <span class="avatar-circle small">{{ user.username[:1]|upper }}</span>
+                            <div><strong>{{ user.username }}</strong><small>ID: {{ user.id }}</small></div>
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>{% if user.is_admin %}<span class="role-badge admin-role">Admin</span>{% else %}<span class="role-badge user-role">User</span>{% endif %}</td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td><span class="count-badge">{{ user.predictions|length }}</span></td>
+                    <td class="action-cell">
+                        {% if user.id != current_user.id %}
+                            <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="POST" data-confirm="Delete user {{ user.username }}? This will also remove all prediction records for this user.">
+                                <button type="submit" class="btn-delete" title="Delete user and all predictions"><i class="fas fa-trash"></i> Delete</button>
+                            </form>
+                            <form action="{{ url_for('admin_clear_user_predictions', user_id=user.id) }}" method="POST" data-confirm="Clear all prediction records for {{ user.username }}? The user account will remain.">
+                                <button type="submit" class="btn-clear" title="Delete only predictions, keep user"><i class="fas fa-eraser"></i> Clear Predictions</button>
+                            </form>
+                        {% else %}
+                            <form action="{{ url_for('admin_clear_user_predictions', user_id=user.id) }}" method="POST" data-confirm="Clear your own prediction history? Your admin account will remain.">
+                                <button type="submit" class="btn-clear" title="Clear your prediction history"><i class="fas fa-eraser"></i> Clear My Predictions</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty-cell">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
